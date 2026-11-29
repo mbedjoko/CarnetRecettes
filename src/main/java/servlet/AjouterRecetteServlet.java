@@ -22,8 +22,14 @@ public class AjouterRecetteServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        request.setCharacterEncoding("UTF-8");
+        String nom = request.getParameter("nom");
+        if (nom == null || nom.isBlank()) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Le nom de la recette est obligatoire");
+            return;
+        }
         RecetteRepository.ajouter(
-            request.getParameter("nom"),
+            nom.trim(),
             request.getParameter("ingredients"),
             request.getParameter("etapes")
         );

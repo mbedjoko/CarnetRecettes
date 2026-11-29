@@ -14,7 +14,13 @@ public class SupprimerRecetteServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        int id = Integer.parseInt(request.getParameter("id"));
+        int id;
+        try {
+            id = Integer.parseInt(request.getParameter("id"));
+        } catch (NumberFormatException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Identifiant invalide");
+            return;
+        }
         RecetteRepository.supprimer(id);
 
         response.sendRedirect("liste");

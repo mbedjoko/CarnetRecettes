@@ -1,16 +1,19 @@
 package dao;
 
+
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import model.Recette;
 import java.util.ArrayList;
 import java.util.List;
 
 public class RecetteRepository {
 
-    private static List<Recette> recettes = new ArrayList<>();
-    private static int compteur = 1;
+    private static final List<Recette> recettes = new CopyOnWriteArrayList<>();
+    private static final AtomicInteger compteur = new AtomicInteger(1);
 
     public static void ajouter(String nom, String ingredients, String etapes) {
-        recettes.add(new Recette(compteur++, nom, ingredients, etapes));
+        recettes.add(new Recette(compteur.getAndIncrement(), nom, ingredients, etapes));
     }
 
     public static List<Recette> getToutes() {
@@ -32,8 +35,11 @@ public class RecetteRepository {
 
     public static List<Recette> rechercher(String nom) {
         List<Recette> resultats = new ArrayList<>();
+        if (nom == null || nom.isBlank()) {
+            return new ArrayList<>(recettes);
+        }
         for (Recette r : recettes) {
-            if (r.getNom().toLowerCase().contains(nom.toLowerCase())) {
+            if (r.getNom() != null && r.getNom().toLowerCase().contains(nom.trim().toLowerCase())) {
                 resultats.add(r);
             }
         }
